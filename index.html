@@ -66,18 +66,14 @@ document.querySelectorAll("main section > *").forEach(el => { el.classList.add("
 
 function fit(frame) {
   try {
-    const doc = frame.contentDocument;
-    if (doc.querySelector(".main-svg")) {
-      //plotly chart: find the lowest thing actually drawn, ignoring empty margin below it
-      const drawn = doc.querySelectorAll("text, image, .legend, .plot, .sankey, .treemaplayer");
-      let bottom = 0;
-      drawn.forEach(el => { const r = el.getBoundingClientRect(); if (r.height > 0) bottom = Math.max(bottom, r.bottom); });
-      if (bottom > 0) frame.style.height = Math.ceil(bottom + 16) + "px";
-    } else {
-      //tables and other pages: use the full height of the page, footnotes included
-      const body = doc.body, css = getComputedStyle(body);
-      frame.style.height = Math.ceil(body.scrollHeight + parseFloat(css.marginTop) + parseFloat(css.marginBottom)) + "px";
-    }
+    //size the frame to the bottom of everything on the page (charts, tables, footnotes)
+    const doc = frame.contentDocument, css = getComputedStyle(doc.body);
+    let bottom = 0;
+    doc.body.querySelectorAll("*").forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+    });
+    if (bottom > 0) frame.style.height = Math.ceil(bottom + parseFloat(css.marginBottom) + 8) + "px";
   } catch (err) {}   // if the chart can't be measured, the height from CHART() is kept
 }
 </script>
